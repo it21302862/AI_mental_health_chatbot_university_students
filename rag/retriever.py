@@ -10,7 +10,7 @@ class RetrieverManager:
     def __init__(
         self,
         vector_store,
-        k: int = 3,
+        k: int = 5,
     ):
 
         self.vector_store = vector_store
@@ -21,9 +21,10 @@ class RetrieverManager:
         print("Initializing Retriever...")
 
         retriever = self.vector_store.as_retriever(
-            search_type="similarity",
+            search_type="mmr",
             search_kwargs={
-                "k": self.k
+                "k": self.k,
+                "fetch_k":20
             }
         )
 

@@ -23,3 +23,5 @@ python-dotenv
 gradio
 
 tiktoken
+
+rank-bm25
