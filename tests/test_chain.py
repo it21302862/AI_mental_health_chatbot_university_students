@@ -10,7 +10,17 @@ from rag.chain import RAGChain
 from rag.classifier import classify_intent
 from rag.response_modes import RESPONSE_MODES
 from rag.source_formatter import SourceFormatter
-from rag.memory import ConversationMemory
+
+# Session Memory
+from rag.memory.conversation_memory import ConversationMemory
+
+# Persistent Memory
+from rag.memory.user_memory import UserMemory
+from rag.memory.memory_manager import MemoryManager
+
+# Safety
+from rag.safety import check_safety
+from rag.safety_response import SAFETY_RESPONSES
 
 
 def main():
@@ -23,7 +33,6 @@ def main():
         EMBEDDING_MODEL
     )
 
-
     print("\n==============================")
     print("Loading Vector Database...")
     print("==============================")
@@ -34,8 +43,6 @@ def main():
     )
 
     vector_db = vector_store_manager.load_vector_store()
-
-
 
     print("\n==============================")
     print("Loading Retriever...")
@@ -48,8 +55,6 @@ def main():
 
     retriever = retriever_manager.get_retriever()
 
-
-
     print("\n==============================")
     print("Loading LLM...")
     print("==============================")
@@ -59,84 +64,87 @@ def main():
         LLM_MODEL,
     )
 
+    # =====================================================
+    # Persistent Memory
+    # =====================================================
 
-    # ==============================
-    # Initialize Conversation Memory
-    # ==============================
+    user_memory = UserMemory(USER_MEMORY_DB)
+
+    memory_manager = MemoryManager(user_memory)
+
+    USER_ID = "student001"
+
+    print("\n==============================")
+    print("User Profile")
+    print("==============================")
+
+    print(memory_manager.get_summary(USER_ID))
+
+    # =====================================================
+    # Session Memory
+    # =====================================================
 
     memory = ConversationMemory(
         max_messages=10
     )
-
 
     print("\n==============================")
     print("Mental Health Chatbot Ready")
     print("Type 'exit' to quit.")
     print("==============================")
 
-
     while True:
 
         question = input("\nYou: ")
-
 
         if question.lower() == "exit":
 
             print("\nGoodbye!")
             break
 
+        # =====================================================
+        # Safety Check
+        # =====================================================
 
+        safety_status = check_safety(question)
 
-        # ==============================
+        if safety_status != "safe":
+
+            print("\nAssistant:\n")
+            print(SAFETY_RESPONSES[safety_status])
+
+            continue
+
+        # =====================================================
         # Save User Message
-        # ==============================
+        # =====================================================
 
-        memory.add_user_message(
-            question
-        )
-
-
-        # ==============================
-        # Display Memory
-        # ==============================
+        memory.add_user_message(question)
 
         print("\nCurrent Conversation Memory")
         print("------------------------------")
 
-        print(
-            memory.get_history()
-        )
+        print(memory.get_history())
 
-
-
-        # ==============================
+        # =====================================================
         # Intent Detection
-        # ==============================
+        # =====================================================
 
-        intent = classify_intent(
-            question
-        )
+        intent = classify_intent(question)
 
+        print(f"\nDetected Intent : {intent}")
 
-        print(
-            f"\nDetected Intent : {intent}"
-        )
-
-
-
-        # ==============================
-        # Select Response Mode
-        # ==============================
+        # =====================================================
+        # Prompt Selection
+        # =====================================================
 
         prompt = get_chat_prompt(
             RESPONSE_MODES[intent]
         )
 
-
-
-        # ==============================
-        # Build Memory Aware RAG Chain
-        # ==============================
+        # =====================================================
+        # Build RAG Chain
+        # =====================================================
 
         rag_chain = RAGChain(
 
@@ -150,65 +158,65 @@ def main():
 
         )
 
-
         chain = rag_chain.build()
-
-
 
         print("\nGenerating Response...\n")
 
+        # =====================================================
+        # Retrieve Supporting Documents
+        # =====================================================
 
+        documents = retriever.invoke(question)
 
-        # ==============================
-        # Retrieve Sources
-        # ==============================
-
-        documents = retriever.invoke(
-            question
-        )
-
-
-
-        # ==============================
-        # Generate Answer
-        # ==============================
+        # =====================================================
+        # Generate Response
+        # =====================================================
 
         response = chain.invoke(
+
             {
                 "question": question
             }
+
         )
 
+        # =====================================================
+        # Save Session Memory
+        # =====================================================
 
+        memory.add_ai_message(response)
 
-        # ==============================
-        # Save AI Response
-        # ==============================
+        # =====================================================
+        # Save Persistent Memory
+        # =====================================================
 
-        memory.add_ai_message(
-            response
+        memory_manager.save_interaction(
+
+            user_id=USER_ID,
+
+            intent=intent,
+
+            question=question,
+
+            answer=response
+
         )
 
+        # =====================================================
+        # Sources
+        # =====================================================
 
+        sources = SourceFormatter.format(documents)
 
-        sources = SourceFormatter.format(
-            documents
-        )
+        print("\nAssistant:\n")
 
-
-
-        print("\nAssistant:")
         print(response)
-
-
 
         print("\n------------------------")
         print("Sources")
         print("------------------------")
 
-        print(
-            sources
-        )
+        print(sources)
 
 
 if __name__ == "__main__":

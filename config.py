@@ -22,6 +22,8 @@ PDF_DIRECTORY = "./data"
 
 CHROMA_DIRECTORY = "chroma_db"
 
+USER_MEMORY_DB = "./memory_db/users.json"
+
 ################################################
 
 CHUNK_SIZE = 800
