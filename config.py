@@ -18,7 +18,7 @@ EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 ################################################
 
-PDF_DIRECTORY = "data/pdfs"
+PDF_DIRECTORY = "./data"
 
 CHROMA_DIRECTORY = "chroma_db"
 

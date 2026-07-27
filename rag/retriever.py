@@ -1,26 +1,32 @@
 """
 retriever.py
 
-Creates the Retriever.
+Handles retrieval from the vector database.
 """
 
-from langchain_core.vectorstores import VectorStoreRetriever
 
+class RetrieverManager:
 
-def create_retriever(
-    vector_db,
-    top_k: int
-) -> VectorStoreRetriever:
+    def __init__(
+        self,
+        vector_store,
+        k: int = 3,
+    ):
 
-    retriever = vector_db.as_retriever(
+        self.vector_store = vector_store
+        self.k = k
 
-        search_type="similarity",
+    def get_retriever(self):
 
-        search_kwargs={
-            "k": top_k
-        }
-    )
+        print("Initializing Retriever...")
 
-    print("Retriever Created.")
+        retriever = self.vector_store.as_retriever(
+            search_type="similarity",
+            search_kwargs={
+                "k": self.k
+            }
+        )
 
-    return retriever
+        print("Retriever Ready.")
+
+        return retriever
