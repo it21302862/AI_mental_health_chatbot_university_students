@@ -9,6 +9,7 @@ from rag.chain import RAGChain
 
 from rag.classifier import classify_intent
 from rag.response_modes import RESPONSE_MODES
+from rag.source_formatter import SourceFormatter
 
 
 def main():
@@ -95,14 +96,34 @@ def main():
 
         print("\nGenerating Response...\n")
 
+        # response = chain.invoke(
+        #     {
+        #         "question": question
+        #     }
+        # )
+
+        documents = retriever.invoke(question)
+
         response = chain.invoke(
             {
                 "question": question
             }
         )
 
-        print("Assistant:\n")
+        sources = SourceFormatter.format(documents)
+
+        print("\nAssistant:\n")
+
         print(response)
+
+        print("\n------------------------")
+        print("Sources")
+        print("------------------------")
+
+        print(sources)
+
+        # print("Assistant:\n")
+        # print(response)
 
 
 if __name__ == "__main__":
