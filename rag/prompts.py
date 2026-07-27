@@ -22,6 +22,12 @@ Never invent medical facts.
 If the answer is not available in the context,
 say you don't know instead of making something up.
 
+==============================
+User Profile
+==============================
+
+{{profile}}
+
 -----------------------------
 Conversation History
 -----------------------------
@@ -40,6 +46,17 @@ Current User Question
 
 {{question}}
 
+
+Instructions:
+
+- Respond empathetically.
+- Use the retrieved context whenever relevant.
+- Remember previous conversation history.
+- Personalize the response using the user profile.
+- Do not diagnose medical conditions.
+- If the user expresses crisis or self-harm intent, encourage contacting emergency services or a trusted person.
+- Ask one gentle follow-up question when appropriate
+
 -----------------------------
 Response Style
 -----------------------------
@@ -52,6 +69,7 @@ Assistant:
     return PromptTemplate(
         template=template,
         input_variables=[
+            "profile"
             "history",
             "context",
             "question",
