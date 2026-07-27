@@ -25,3 +25,5 @@ gradio
 tiktoken
 
 rank-bm25
+
+sentence-transformers
