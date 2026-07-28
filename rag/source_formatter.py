@@ -13,7 +13,7 @@ class SourceFormatter:
     def format(documents):
 
         if not documents:
-            return "No sources found."
+            return []
 
         sources = []
         seen = set()
@@ -31,4 +31,4 @@ class SourceFormatter:
                 seen.add(text)
                 sources.append(text)
 
-        return "\n".join(sources)
+        return sources

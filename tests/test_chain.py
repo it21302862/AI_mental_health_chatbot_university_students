@@ -567,7 +567,8 @@ def main():
         print("Sources")
         print("------------------------")
 
-        print(sources)
+        for source in sources:
+            print(source)
 
 
 if __name__ == "__main__":

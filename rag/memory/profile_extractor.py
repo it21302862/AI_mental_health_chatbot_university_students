@@ -19,9 +19,8 @@ class ProfileExtractor:
         # -------------------------
 
         patterns = [
-            r"my name is (.+)",
-            r"i am (.+)",
-            r"i'm (.+)"
+            r"my name is ([A-Za-z]+(?:\s[A-Za-z]+){0,2})",
+            r"call me ([A-Za-z]+(?:\s[A-Za-z]+){0,2})"
         ]
 
         for pattern in patterns:

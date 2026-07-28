@@ -11,12 +11,30 @@ def classify_intent(message: str):
 
 
     crisis_keywords = [
+
         "suicide",
         "kill myself",
         "end my life",
         "self harm",
         "hurt myself",
-        "don't want to live"
+
+        "don't want to live",
+        "dont want to live",
+
+        "don't want to wake up",
+        "dont want to wake up",
+
+        "want to die",
+        "wish i was dead",
+
+        "no reason to live",
+        "can't go on",
+        "cannot go on",
+
+        "life is not worth living",
+
+        "give up on life"
+
     ]
 
 
